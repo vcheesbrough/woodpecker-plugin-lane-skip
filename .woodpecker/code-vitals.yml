@@ -22,6 +22,17 @@ steps:
       - /var/run/docker.sock:/var/run/docker.sock
     settings:
       trunk: master
-      # No version_sources: this repo has no Cargo/pyproject/plain version file.
+      areas:
+        version: 1  # bump whenever the rules change
+        rules:
+          # Go tests sit beside the code they test; the shared test rules match
+          # only Rust/JS test names.
+          - {glob: "**/*_test.go", area: tests}
+          - {glob: "internal/testgit/**", area: tests}  # git fixtures for the tests
+          - {glob: "internal/**", area: plugin}
+          - {glob: "main.go", area: plugin}
+      # No version_sources: the release line lives in internal/version/version.go (a Go
+      # const) and code-vitals has no kind that reads Go, so no commit of this
+      # repo is attributed to an iteration until it does.
       writer_password:
         from_secret: code_vitals_prod_writer_password
